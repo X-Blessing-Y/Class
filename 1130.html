@@ -2,9 +2,9 @@
 <html>
 <head>
 	<meta charset="UTF-8">
-	<title>1130-記憶翻牌</title>
+	<title>1130-記憶翻牌遊戲</title>
 	<style>
-        #board {
+		 #board {
             display: grid;
             grid-template-columns: repeat(4,120px);
             grid-template-rows: 120px 120px 120px 120px;
@@ -14,60 +14,99 @@
 			border: solid 3px rgb(69, 37, 255);
             border-radius: 10px;
 		}
-        .card{
-            width:100px;
-			height:100px;
+		.card {
+			width: 100px;
+			height: 100px;
 			border: solid 1px black;
-            border-radius: 10px;
-            font-size: 70px;
-            text-align: center;
-            font-family:'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
-        }
-        .flip{
-            transform: rotateY(180deg);
-            transition: transform 0.5s;
-        }
-
+			border-radius: 10px;
+			font-size: 64pt;
+			font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+			text-align: center;
+		}
+		.flip {
+			transform: rotateY(180deg);
+			transition: transform 0.7s;
+		}
 	</style>
-    <script>
-        function getElm(id){
-            return document.getElementById(id);
-        }
-        function getRandom(min,max) {
+	<script>
+		let game={};
+		function getElm(id) {
+			return document.getElementById(id);
+		}
+		function getRandom(min,max) {
 			return Math.floor(Math.random() * (max - min + 1)) + min;
 		}
-        function game_start(){
-            let nums=[1,1,2,2,3,3,4,4,5,5,6,6]
-            //nums.sort((a,b)=>(Math.random()-0.5));/*打亂陣列*/
+		function game_init() {
+			game.playing=false;
+			game.turn=[-1,-1];
+			game.wins=0;
+			game.nums=[1,1,2,2,3,3,4,4,5,5,6,6];
+			game.nums.forEach((n)=>{
+				let a=document.createElement("div");
+				a.className="card";
+				a.addEventListener("click",choose);
+				getElm("board").appendChild(a);
+			});
+		}
+		function game_start() {
+			if(game.playing) return;
+			game.playing=true;
+			game.wins=0;
+			game.nums.sort((a,b)=>(Math.random()-0.5));/* 打亂陣列 */
 
-            getElm("board").innerHTML="";
-            nums.forEach((n)=>{
-                let a=document.createElement("div");
-                a.className="card";
-                getElm("board").appendChild(a);
-            });
+			let cards=Array.from(document.getElementsByClassName("card"));
+			let tid=setInterval(()=>{
+				cards.forEach((c)=>{
+					c.innerHTML=getRandom(1,6);
+				});
+			},100);
+			setTimeout(()=>{
+				clearInterval(tid);
+				cards.forEach((c,i)=>{
+					c.innerHTML=game.nums[i];
+				});
+				setTimeout(()=>{
+					cards.forEach((c)=>{
+						c.innerHTML="?";
+					});
+				},3000);
+			},3000);
+		}
+		function game_stop() {
+			game.wins=0;
+			game.playing=false;
+		}
+		function choose() {
+			if(game.turn[1]>=0) return;
+			let me=event.target;
+			let cards=Array.from(document.getElementsByClassName("card"));
+			let idx=cards.findIndex((c)=>(c==me));
+		
+			cards[idx].innerHTML=game.nums[idx];
+			if(game.turn[0]==-1) {
+				game.turn[0]=idx;
+			} else {
+				game.turn[1]=idx;
+				if(game.nums[game.turn[0]] == game.nums[game.turn[1]]) {
+					game.turn[0]=-1;
+					game.turn[1]=-1;
+					game.wins++;
+					if(game.wins==6) game_stop();
+				} else {
+					setTimeout(()=>{
+						cards[game.turn[0]].innerHTML="?";
+						cards[game.turn[1]].innerHTML="?";
+						game.turn[0]=-1;
+						game.turn[1]=-1;
+					},2000);
+				}
+			}
+		}
 
-            let cards=Array.form(document.getElementsByClassName("card"));
-            setTimeout(clearInterval,3000,setInterval(()=>{
-                cards.forEach((c)=>{
-                    c.innerHTML=getRandom(1,6);
-                });
-            },100));
-            setTimeout(()=>{
-                c.innerHTML="?";
-            });
-            cards.forEach((c,i)=>{
-                c.innerHTML=nums=nums[i];
-            })
-
-        }
-    </script>
-
-
+	</script>
 </head>
-<body>
-    <div id="board"> </div>
-    <button onclick="game_start();">遊戲開始</button>
-
+<body onload="game_init();">
+	<button onclick="game_start();">遊戲開始</button>
+	<div id="board"></div>
 </body>
 </html>
