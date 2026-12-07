@@ -2,111 +2,44 @@
 <html>
 <head>
 	<meta charset="UTF-8">
-	<title>1130-記憶翻牌</title>
+	<title>1207-人物移動</title>
 	<style>
-		 #board {
-            display: grid;
-            grid-template-columns: repeat(4,120px);
-            grid-template-rows: 120px 120px 120px 120px;
-            margin: 30px;
-            width:460px;
-			height:340px;
-			border: solid 3px rgb(69, 37, 255);
-            border-radius: 10px;
+		 #map {
+            width:800px;
+			height:800px;
+			background-image: url(picture/grass.jpg);
+			background-size: 200px;
 		}
-		.card {
-			width: 100px;
-			height: 100px;
-			border: solid 1px black;
-			border-radius: 10px;
-			font-size: 64pt;
-			font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
-			text-align: center;
+		@keyframes walk {
+			0% {background-position-x: -288px ;}
+			100%{background-position-x:-432px;}			
 		}
-		.flip {
-			transform: rotateY(180deg);
-			transition: transform 0.7s;
+			#role {
+            width:48px;
+			height:72px;
+			background-image: url(picture/sprite.png);
+			background-position-y: -288px;
+			animation: walk 0.5s infinite steps(3) alternate;
 		}
+
 	</style>
 	<script>
-		let game={};
-		function getElm(id) {
-			return document.getElementById(id);
+		function mykeydown(){
+			console.log(event.key)
 		}
-		function getRandom(min,max) {
-			return Math.floor(Math.random() * (max - min + 1)) + min;
+		function mykeydown(){
+			console.log(event.key)
 		}
-		function game_init() {
-			game.playing=false;
-			game.turn=[-1,-1];
-			game.wins=0;
-			game.nums=[1,1,2,2,3,3,4,4,5,5,6,6];
-			game.nums.forEach((n)=>{
-				let a=document.createElement("div");
-				a.className="card";
-				a.addEventListener("click",choose);
-				getElm("board").appendChild(a);
-			});
-		}
-		function game_start() {
-			if(game.playing) return;
-			game.playing=true;
-			game.wins=0;
-			game.nums.sort((a,b)=>(Math.random()-0.5));/* 打亂陣列 */
-
-			let cards=Array.from(document.getElementsByClassName("card"));
-			let tid=setInterval(()=>{
-				cards.forEach((c)=>{
-					c.innerHTML=getRandom(1,6);
-				});
-			},100);
-			setTimeout(()=>{
-				clearInterval(tid);
-				cards.forEach((c,i)=>{
-					c.innerHTML=game.nums[i];
-				});
-				setTimeout(()=>{
-					cards.forEach((c)=>{
-						c.innerHTML="?";
-					});
-				},3000);
-			},3000);
-		}
-		function game_stop() {
-			game.wins=0;
-			game.playing=false;
-		}
-		function choose() {
-			if(game.turn[1]>=0) return;
-			let me=event.target;
-			let cards=Array.from(document.getElementsByClassName("card"));
-			let idx=cards.findIndex((c)=>(c==me));
+		window.addEventListener("keydown",mykeydown)
 		
-			cards[idx].innerHTML=game.nums[idx];
-			if(game.turn[0]==-1) {
-				game.turn[0]=idx;
-			} else {
-				game.turn[1]=idx;
-				if(game.nums[game.turn[0]] == game.nums[game.turn[1]]) {
-					game.turn[0]=-1;
-					game.turn[1]=-1;
-					game.wins++;
-					if(game.wins==6) game_stop();
-				} else {
-					setTimeout(()=>{
-						cards[game.turn[0]].innerHTML="?";
-						cards[game.turn[1]].innerHTML="?";
-						game.turn[0]=-1;
-						game.turn[1]=-1;
-					},2000);
-				}
-			}
-		}
-
+		
 	</script>
 </head>
-<body onload="game_init();">
-	<button onclick="game_start();">遊戲開始</button>
-	<div id="board"></div>
+<body>
+	<div id="map">
+		<div id="role"></div>
+	</div>
+	<input id="in" onkeydown="mykeydown" onkeyup="mykeyup"
+
 </body>
 </html>
