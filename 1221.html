@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="UTF-8">
+	<title>1221</title>
+	<style>
+		body {
+			background-color: rgb(15, 23, 42);
+			color: rgb(255, 255, 255);
+			text-align: center;
+			margin: 20px;
+		}
+
+		#Title {
+			width: 300px;
+			margin: 10px auto;
+			padding: 10px;
+			background-color: rgb(118, 163, 235);
+			border: 2px solid rgb(14, 55, 73);
+			border-radius: 10px;
+			font-size: 18px;
+		}
+
+		#circle {
+			position: relative;
+			width: 300px;
+			height: 300px;
+			margin: 20px auto;
+			background-image: radial-gradient(circle, rgb(22, 31, 11), rgb(18, 31, 32));
+			border: 4px solid rgb(255, 254, 206);
+			border-radius: 50%;
+		}
+
+		#triangle {
+			width: 0px;
+			height: 0px;
+			border: 15px solid transparent;
+			border-top-color: gold;
+			border-bottom-width: 0;
+			position: absolute;
+			top: -10px;
+			left: 135px;
+			z-index: 40;
+		}
+
+		#ring1 {
+			position: absolute;
+			border-radius: 50%;
+			border-style: solid;
+			border-color: rgba(255, 255, 255, 0.507);
+			width: 232px;
+			height: 232px;
+			border-width: 14px;
+			top: 20px;
+			left: 20px;
+			z-index: 10;
+		}
+		
+		#square1 {
+			width: 20px;
+			height: 16px;
+			border-radius: 5px;
+			position: absolute;
+			top: -12px;
+			left: 106px;
+			background-color: rgb(238, 36, 22);
+			box-shadow: 0px 0px 10px rgb(241, 103, 103);
+		}
+		
+		#ring2 {
+			position: absolute;
+			border-radius: 50%;
+			border-style: solid;
+			border-color: rgba(255, 255, 255, 0.507);
+			width: 162px;
+			height: 162px;
+			border-width: 14px;
+			top: 55px;
+			left: 55px;
+			z-index: 20;
+		}
+		
+		#square2 {
+			width: 20px;
+			height: 16px;
+			border-radius: 5px;
+			position: absolute;
+			top: -12px;
+			left: 71px;
+			background-color: rgb(5, 248, 195);
+			box-shadow: 0px 0px 10px rgb(22, 255, 92);
+		}
+		
+		#ring3 {
+			position: absolute;
+			border-radius: 50%;
+			border-style: solid;
+			border-color: rgba(255, 255, 255, 0.507);
+			width: 92px;
+			height: 92px;
+			border-width: 14px;
+			top: 90px;
+			left: 90px;
+			z-index: 30;
+		}
+		
+		#square3 {
+			width: 20px;
+			height: 16px;
+			border-radius: 5px;
+			position: absolute;
+			top: -12px;
+			left: 36px;
+			background-color: rgb(235, 255, 147);
+			box-shadow: 0px 0px 10px rgb(248, 230, 192);
+		}
+		
+		#text {
+			position: absolute;
+			width: 80px;
+			height: 30px;
+			top: 135px;
+			left: 110px;
+			z-index: 35;
+			font-size: 18px;
+			font-weight: bold;
+			color: rgb(255, 255, 255);
+		}
+
+		#tips {
+			font-size: 16px;
+			color: rgb(255, 254, 206);
+			margin: 10px;
+		}
+		
+		button {
+			padding: 10px 20px;
+			font-size: 16px;
+			border-radius: 8px;
+			margin: 5px;
+			border: 2px solid black;
+		}
+		
+		#tittle {
+			background-color: rgb(185, 255, 208);
+			color: black;
+			padding: 10px 20px;
+			font-size: 16px;
+			border-radius: 8px;
+			margin: 5px;
+			border: 2px solid black;
+			display: inline-block;
+		}
+		
+		#restart {
+			background-color: rgb(188, 195, 255);
+		}
+	</style>
+	<script>
+		playing = false;
+		level = 1;
+		passed = 0;
+		HP = 3;
+		floor = 1;
+		angle1 = 0;
+		angle2 = 0;
+		angle3 = 0;
+		speed1 = 1.5;
+		speed2 = -2.1;
+		speed3 = 2.7;
+		lock1 = false;
+		lock2 = false;
+		lock3 = false;
+		timer_id = -1;
+
+		function update() {
+			document.getElementById("level").innerHTML = level;
+			document.getElementById("passed").innerHTML = passed;
+			document.getElementById("HP").innerHTML = HP;
+
+			document.getElementById("ring1").style.borderColor = "rgba(255, 255, 255, 0.3)";
+			document.getElementById("ring2").style.borderColor = "rgba(255, 255, 255, 0.3)";
+			document.getElementById("ring3").style.borderColor = "rgba(255, 255, 255, 0.3)";
+
+			if (playing) {
+				document.getElementById("ring" + floor).style.borderColor = "rgba(255, 255, 255, 0.85)";
+			}
+		}
+
+		function setupLevel() {
+			floor = 1;
+			lock1 = false;
+			lock2 = false;
+			lock3 = false;
+
+			angle1 = Math.floor(Math.random() * 360);
+			angle2 = Math.floor(Math.random() * 360);
+			angle3 = Math.floor(Math.random() * 360);
+
+			original = 1.5 + (level - 1) * 0.5;
+			speed1 = original;
+			speed2 = -original * 1.4;
+			speed3 = original * 1.8;
+
+			document.getElementById("square1").style.backgroundColor = "rgb(238, 36, 22)";
+			document.getElementById("square2").style.backgroundColor = "rgb(5, 248, 195)";
+			document.getElementById("square3").style.backgroundColor = "rgb(235, 255, 147)";
+			document.getElementById("text").innerHTML = "鎖定";
+
+			if (level == 1) {
+				document.getElementById("tips").innerHTML = "tips : 對準黃色三角，即可解鎖最外層";
+			}
+			update();
+		}
+
+		function attemptLock() {
+			if (playing == false) {
+				game_start();
+				return;
+			}
+
+			if (floor == 1) diff = angle1;
+			else if (floor == 2) diff = angle2;
+			else diff = angle3;
+
+			if (diff > 180) diff = 360 - diff;
+
+			tolerance = 24 - level;
+			if (tolerance < 12) tolerance = 12;
+
+			if (diff <= tolerance) {
+				if (floor == 1) { lock1 = true; angle1 = 0; }
+				else if (floor == 2) { lock2 = true; angle2 = 0; }
+				else { lock3 = true; angle3 = 0; }
+
+				document.getElementById("ring" + floor).style.transform = "rotate(0deg)";
+				document.getElementById("square" + floor).style.backgroundColor = "gold";
+				document.getElementById("circle").style.borderColor = "rgb(74, 222, 128)";
+
+				if (floor < 3) {
+					floor++;
+					document.getElementById("tips").innerHTML = "成功！接下來請解鎖第 " + floor + " 層";
+				} else {
+					passed = level;
+					level++;
+					document.getElementById("tips").innerHTML = "全部解鎖！進入第 " + level + " 關";
+					setupLevel();
+				}
+			} else {
+				HP--;
+				document.getElementById("circle").style.borderColor = "rgb(244, 63, 94)";
+				document.getElementById("tips").innerHTML = "失敗 ! 請重新嘗試！";
+
+				if (HP <= 0) {
+					playing = false;
+					clearInterval(timer_id);
+					timer_id = -1;
+					document.getElementById("text").innerHTML = "失敗";
+					document.getElementById("tips").innerHTML = "遊戲結束！共通過 " + passed + " 關";
+				}
+			}
+			update();
+		}
+
+		function game_start() {
+			if (timer_id >= 0) clearInterval(timer_id);
+			playing = true;
+			level = 1;
+			passed = 0;
+			HP = 3;
+			document.getElementById("circle").style.borderColor = "rgb(255, 254, 206)";
+			setupLevel();
+
+			timer_id = setInterval(function() {
+				if (lock1 == false) {
+					angle1 = (angle1 + speed1 + 360) % 360;
+					document.getElementById("ring1").style.transform = "rotate(" + angle1 + "deg)";
+				}
+				if (lock2 == false) {
+					angle2 = (angle2 + speed2 + 360) % 360;
+					document.getElementById("ring2").style.transform = "rotate(" + angle2 + "deg)";
+				}
+				if (lock3 == false) {
+					angle3 = (angle3 + speed3 + 360) % 360;
+					document.getElementById("ring3").style.transform = "rotate(" + angle3 + "deg)";
+				}
+			}, 20);
+		}
+	</script>
+</head>
+<body>
+	<div id="Title">
+		通過：<span id="passed">0</span> 關 ｜
+		生命：<span id="HP">3</span>
+	</div>
+
+	<div id="circle" onclick="attemptLock()">
+		<div id="triangle"></div>
+		<div id="ring1">
+			<div id="square1"></div>
+		</div>
+		<div id="ring2">
+			<div id="square2"></div>
+		</div>
+		<div id="ring3">
+			<div id="square3"></div>
+		</div>
+		<div id="text">點我開始</div>
+	</div>
+
+	<hr>
+	<div id="tips">tips : 當方塊轉到上方黃色三角時，點擊圓盤鎖定</div>
+	<hr>
+
+	<div id="tittle">關卡：<span id="level">1</span></div>
+	<button id="restart" onclick="game_start()">重新開始</button>
+</body>
+</html>
