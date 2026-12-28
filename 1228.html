@@ -12,13 +12,19 @@
 		}
 
 		#Title {
-			width: 300px;
-			margin: 10px auto;
+			width: 420px;
+			margin: 20px auto;
 			padding: 10px;
 			background-color: rgb(118, 163, 235);
 			border: 2px solid rgb(7, 30, 39);
 			border-radius: 10px;
 			font-size: 18px;
+		}
+
+		#timer.time {
+			display: inline-block;
+			min-width: 52px;
+			font-variant-numeric: tabular-nums;
 		}
 
 		#circle {
@@ -172,11 +178,55 @@
 		lock2 = false;
 		lock3 = false;
 		timer_id = -1;
+		clock_id = -1;
+		pased_sec = 0;
+
+		function padZero(num) {
+			if (num < 10) {
+				return "0" + num;
+			}
+			return "" + num;
+		}
+
+		function formatTime(totalSeconds) {
+			secs = Math.max(0, Math.floor(totalSeconds));
+			mins = Math.floor(secs / 60);
+			remSecs = secs % 60;
+
+			minText = padZero(mins);
+			secText = padZero(remSecs);
+
+			return minText + ":" + secText;
+		}
+
+		function updateTimerDisplay() {
+			document.getElementById("timer").innerHTML = formatTime(pased_sec);
+		}
+
+		function stopTimer() {
+			if (clock_id >= 0) {
+				clearInterval(clock_id);
+				clock_id = -1;
+			}
+		}
+
+		function startTimer() {
+			stopTimer();
+			pased_sec = 0;
+			updateTimerDisplay();
+
+			clock_id = setInterval(function() {
+				if (!playing) return;
+				pased_sec++;
+				updateTimerDisplay();
+			}, 1000);
+		}
 
 		function update() {
 			document.getElementById("level").innerHTML = level;
 			document.getElementById("passed").innerHTML = passed;
 			document.getElementById("HP").innerHTML = HP;
+			updateTimerDisplay();
 
 			document.getElementById("ring1").style.borderColor = "rgba(255, 255, 255, 0.3)";
 			document.getElementById("ring2").style.borderColor = "rgba(255, 255, 255, 0.3)";
@@ -225,10 +275,10 @@
 
 			if (diff > 180) diff = 360 - diff;
 
-			tolerance = 24 - level;
-			if (tolerance < 12) tolerance = 12;
+			min = 24 - level;
+			if (min < 12) min = 12;
 
-			if (diff <= tolerance) {
+			if (diff <= min) {
 				if (floor == 1) { lock1 = true; angle1 = 0; }
 				else if (floor == 2) { lock2 = true; angle2 = 0; }
 				else { lock3 = true; angle3 = 0; }
@@ -252,10 +302,11 @@
 
 				if (HP <= 0) {
 					playing = false;
+					stopTimer();
 					clearInterval(timer_id);
 					timer_id = -1;
 					document.getElementById("centertext").innerHTML = "失敗";
-					document.getElementById("tips").innerHTML = "遊戲結束！共通過 " + passed + " 關";
+					document.getElementById("tips").innerHTML = "遊戲結束！共通過 " + passed + " 關，耗時 " + formatTime(pased_sec);
 				}
 			}
 			update();
@@ -269,6 +320,7 @@
 			HP = 3;
 			document.getElementById("circle").style.borderColor = "rgb(255, 254, 206)";
 			setupLevel();
+			startTimer();
 
 			timer_id = setInterval(function() {
 				if (lock1 == false) {
@@ -290,7 +342,8 @@
 <body>
 	<div id="Title">
 		通過：<span id="passed">0</span> 關 ｜
-		生命：<span id="HP">3</span>
+		生命：<span id="HP">3</span> ｜
+		時間：<div id="timer" class="time">00:00</div>
 	</div>
 
 	<div id="circle" onclick="attemptLock()">
@@ -313,5 +366,6 @@
 
 	<div id="tittle">關卡：<span id="level">1</span></div>
 	<button id="restart" onclick="game_start()">重新開始</button>
+
 </body>
 </html>
